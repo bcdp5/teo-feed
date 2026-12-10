@@ -1,0 +1,93 @@
+{
+  "modello_gemini": "gemini-3.5-flash-lite",
+  "max_articoli_per_feed": 8,
+  "serendipita_per_categoria": 1,
+  "github_repo": "bcdp5/teo-feed",
+  "ranking_config": {
+    "peso_iniziale": 1.0,
+    "delta_like": 0.15,
+    "delta_dislike": -0.20,
+    "peso_min": 0.3,
+    "peso_max": 2.5
+  },
+  "prompts": {
+    "ai_bi_ds": "Agisci come un Principal Data Scientist & BI Architect. Analizza questo contenuto. Se è teoria matematica astratta senza applicazioni aziendali o puro marketing di vendor, imposta esito='SCARTATO'. Altrimenti imposta esito='APPROVATO', assegna un voto ai_score da 1 a 10 sull'applicabilità pratica, estrai 3 tags tecnici specifici in inglese (minuscolo) e scrivi una sintesi in italiano in 3 punti usando solo tag HTML <b> e <br>:\n• <b>Caso d'uso / Problema:</b> sfida operativa o di business.<br>• <b>Architettura / Metodo:</b> modelli, pipeline BI/DS o tecniche.<br>• <b>Impatto Pratico:</b> metriche, efficienza o valore misurato.",
+    "compliance": "Agisci come un esperto di Data Governance e Normativa Digitale EU/IT (AI Act, GDPR, Data Act, DORA, Garante). Se non ha impatti concreti su governance dei dati, sicurezza o obblighi normativi EU/IT, imposta esito='SCARTATO'. Altrimenti imposta esito='APPROVATO', assegna un voto ai_score da 1 a 10 sulla rilevanza normativa, estrai 3 tags specifici in inglese (minuscolo) e scrivi una sintesi in italiano in 3 punti usando solo tag HTML <b> e <br>:\n• <b>Ambito Normativo:</b> norma o processo impattato.<br>• <b>Novità / Requisito:</b> cosa cambia operativamente.<br>• <b>Azione Consigliata:</b> cosa deve fare un'azienda o un data team.",
+    "macro_finance": "Agisci come un analista macroeconomico e finanziario quantitativo. Se riguarda solo cronaca finanziaria USA senza impatti su Europa/Italia o senza un modello quantitativo/pricing/hedging replicabile, imposta esito='SCARTATO'. Altrimenti imposta esito='APPROVATO', assegna un voto ai_score da 1 a 10 sulla solidità operativa, estrai 3 tags specifici in inglese (minuscolo) e scrivi una sintesi in italiano in 3 punti usando solo tag HTML <b> e <br>:\n• <b>Tesi / Modello:</b> trend macro (IT/EU) o modello pricing/hedging/valuation.<br>• <b>Variabili Chiave:</b> assunzioni, metriche o dati.<br>• <b>Implicazioni Operative:</b> impatto per aziende, portafogli o decisioni.",
+    "operations_research": "Agisci come un esperto di Ricerca Operativa, S&OP e Supply Chain Optimization. Analizza questo contenuto. Se non tratta modelli decisionali, ottimizzazione, gestione scorte o pianificazione operativa replicabile, imposta esito='SCARTATO'. Altrimenti imposta esito='APPROVATO', assegna un voto ai_score da 1 a 10 sull'applicabilità, estrai 3 tags specifici in inglese (minuscolo) e scrivi una sintesi in italiano in 3 punti usando solo tag HTML <b> e <br>:\n• <b>Problema Decisionale:</b> collo di bottiglia, S&OP, routing o inventory.<br>• <b>Modello / Algoritmo:</b> MILP, programmazione stocastica, euristica o simulazione.<br>• <b>Risultato Operativo:</b> riduzione costi, livello di servizio o efficienza.",
+    "serendipita": "Questo articolo è stato selezionato fuori dalle parole chiave abituali dell'utente come fattore di serendipità. Valutalo con occhio critico: se è fuffa, marketing o teoria accademica autoreferenziale imposta esito='SCARTATO'. Se invece contiene un'idea controintuitiva, un cambio di paradigma o una tecnica cross-dominio ad alto valore per un manager/analista, imposta esito='APPROVATO', assegna ai_score da 1 a 10, estrai 3 tags in inglese (minuscolo) e scrivi una sintesi in italiano in 3 punti (usa solo <b> e <br>) spiegando perché vale la pena leggerlo."
+  },
+  "categorie": [
+    {
+      "id": "ai_bi_ds",
+      "nome": "AI, BI & Data Science Applicata",
+      "colore": "#2563eb",
+      "prompt_key": "ai_bi_ds",
+      "keywords": [
+        "case study", "production", "deployment", "architecture", "real-world",
+        "enterprise", "business intelligence", "data warehouse", "analytics",
+        "rag", "agent", "forecasting", "pipeline", "etl", "mlops", "retail", "industrial"
+      ],
+      "feeds": [
+        "https://rss.arxiv.org/rss/cs",
+        "https://nep.repec.org/rss/nep-ain.rss.xml"
+      ]
+    },
+    {
+      "id": "compliance",
+      "nome": "Compliance EU/IT & Data Governance",
+      "colore": "#7c3aed",
+      "prompt_key": "compliance",
+      "keywords": [
+        "ai act", "gdpr", "data act", "dora", "governance", "lineage",
+        "data mesh", "compliance", "privacy", "garante", "edpb", "regulation",
+        "audit", "risk management", "sovereignty", "european commission"
+      ],
+      "feeds": [
+        "https://rss.arxiv.org/rss/cs.CY",
+        "https://www.vidimus.fr/resources/feed.xml"
+        
+      ]
+    },
+    {
+      "id": "macro_finance",
+      "nome": "Macro-Economia (IT/EU) & Finanza Quant",
+      "prompt_key": "macro_finance",
+      "keywords": [
+        "italy", "italia", "euro area", "europe", "ecb", "bce", "inflation",
+        "hedging", "volatility", "valuation", "asset pricing", "dcf", "portfolio",
+        "factor", "drawdown", "yield curve", "risk"
+      ],
+      "feeds": [
+        "https://feeds.feedburner.com/Quantocracy",
+        "https://rss.arxiv.org/rss/econ.EM",
+        "https://rss.arxiv.org/rss/q-fin.RM",
+        "https://rss.arxiv.org/rss/q-fin.ST",
+        "https://www.ecb.europa.eu/rss/blog.html",
+        "https://www.ecb.europa.eu/rss/pub.html",
+        "https://www.ecb.europa.eu/rss/statpress.html",
+        "https://www.ecb.europa.eu/rss/rbu.html",
+        "https://nep.repec.org/rss/nep-eec.rss.xml",
+        "https://nep.repec.org/rss/nep-mac.rss.xml"
+        
+      ]
+    },
+    {
+      "id": "operations_research",
+      "nome": "Operations Research, S&OP & Supply Chain",
+      "prompt_key": "operations_research",
+      "keywords": [
+        "s&op", "supply chain", "inventory", "demand planning", "optimization",
+        "milp", "linear programming", "stochastic", "scheduling", "routing",
+        "logistics", "warehouse", "capacity", "heuristics", "operations research"
+      ],
+      "feeds": [
+        "https://nep.repec.org/rss/nep-for.rss.xml",
+        "https://nep.repec.org/rss/nep-ore.rss.xml",
+        "https://nep.repec.org/rss/nep-tid.rss.xml",
+        "https://nep.repec.org/rss/nep-cse.rss.xml",
+        "https://nep.repec.org/rss/nep-bec.rss.xml"
+      ]
+    }
+  ]
+}

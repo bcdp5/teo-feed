@@ -1,0 +1,8 @@
+changes:
+- top bar fissa per poter filtrare quando scrollo
+- voglio colori diversi per categoria, mentre gli articoli serendipità voglio solo una etichetta/bollino per evidenziarli
+- separare operations research da macro-economia & finance
+
+change to be evaluated:
+- nell'archivio voglio vedere tutto, ma nel daily voglio poter scegliere la % di articoli per categoria
+- possibilità di personalizzare le categorie

@@ -1,0 +1,45 @@
+name: Aggiornamento Giornaliero Teo Feed
+
+on:
+  schedule:
+    # Gira ogni giorno alle 06:00 UTC (07:00 ora italiana invernale / 08:00 estiva)
+    - cron: '0 6 * * *'
+  # Permette di avviarlo anche manualmente con un clic dalla scheda Actions di GitHub
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  build-feed:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Scarica il repository
+        uses: actions/checkout@v4
+
+      - name: Configura Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Installa dipendenze
+        run: |
+          pip install -r requirements.txt
+
+      - name: Esegui feed_engine.py
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python feed_engine.py
+          cp report.html index.html
+
+      - name: Salva DB e Report aggiornati nel repository
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "Teo Feed Bot"
+          git add feed_history.db report.html index.html
+          git diff --quiet && git diff --staged --quiet || git commit -m "Aggiornamento feed $(date +'%Y-%m-%d')"
+          git push

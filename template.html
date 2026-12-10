@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teo Feed - Briefing & Archivio</title>
+    <style>
+        :root { --primary: #0f172a; --accent: #2563eb; --bg: #f1f5f9; --card: #ffffff; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: #1e293b; margin: 0; padding: 0; }
+        header { background: var(--primary); color: white; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+        header h1 { margin: 0; font-size: 19px; }
+        .nav-tabs { position: sticky; top: 0; z-index: 100; display: flex; gap: 8px; background: #e2e8f0; padding: 10px 24px; border-bottom: 1px solid #cbd5e1; box-shadow: 0 2px 6px rgba(0,0,0,0.06); flex-wrap: wrap; align-items: center; }
+        .tab-btn { padding: 7px 14px; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; background: transparent; color: #475569; font-size: 13.5px; }
+        .tab-btn.active { background: var(--primary); color: white; }
+        .filters { margin-left: auto; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+        select, input { padding: 6px 10px; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 13px; background: white; }
+        main { max-width: 920px; margin: 22px auto; padding: 0 16px; }
+        .card { background: var(--card); border-radius: 8px; padding: 18px 20px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); border-left: 5px solid var(--accent); }
+        .card.cat-ai_bi_ds { border-left-color: #2563eb; }
+        .card.cat-compliance { border-left-color: #7c3aed; }
+        .card.cat-macro_finance { border-left-color: #059669; }
+        .card.cat-operations_research { border-left-color: #ea580c; }
+        .card.scartato { opacity: 0.65; border-left-color: #94a3b8; }
+        .meta { display: flex; justify-content: space-between; font-size: 12px; color: #64748b; margin-bottom: 8px; font-weight: 600; flex-wrap: wrap; gap: 6px; }
+        .badge { padding: 2px 9px; border-radius: 12px; background: #e0e7ff; color: #1e40af; }
+        .badge.cat-ai_bi_ds { background: #dbeafe; color: #1e40af; }
+        .badge.cat-compliance { background: #ede9fe; color: #5b21b6; }
+        .badge.cat-macro_finance { background: #d1fae5; color: #065f46; }
+        .badge.cat-operations_research { background: #ffedd5; color: #9a3412; }
+        .badge.serendipity { background: #fef3c7; color: #b45309; border: 1px solid #f59e0b; }
+        .badge.scartato { background: #f1f5f9; color: #475569; }
+        .card a.titolo-link { font-size: 17.5px; font-weight: 700; color: #0f172a; text-decoration: none; display: block; margin-bottom: 10px; line-height: 1.35; }
+        .card a.titolo-link:hover { color: var(--accent); text-decoration: underline; }
+        .sintesi { font-size: 14.5px; line-height: 1.6; color: #334155; }
+        .tags { margin-top: 10px; display: flex; gap: 6px; flex-wrap: wrap; }
+        .tag { font-size: 11.5px; background: #f1f5f9; color: #475569; padding: 2px 8px; border-radius: 4px; border: 1px solid #e2e8f0; }
+        .actions { margin-top: 14px; padding-top: 12px; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+        .feedback-group { display: flex; gap: 6px; }
+        .btn { padding: 6px 12px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; border: 1px solid #cbd5e1; background: white; color: #334155; transition: all 0.15s; }
+        .btn:hover { background: #f8fafc; }
+        .btn-like:hover { border-color: #16a34a; color: #16a34a; background: #f0fdf4; }
+        .btn-dislike:hover { border-color: #dc2626; color: #dc2626; background: #fef2f2; }
+        .btn-gemini { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+        .btn-gemini:hover { background: #dbeafe; }
+        .empty { text-align: center; padding: 40px; color: #64748b; background: white; border-radius: 8px; }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1>Teo Feed - Intelligence & Rassegna</h1>
+        <span id="stats" style="font-size: 13px; color: #94a3b8;"></span>
+    </header>
+
+    <div class="nav-tabs">
+        <button class="tab-btn active" onclick="setVista('oggi', this)">Daily Digest (<!--OGGI-->)</button>
+        <button class="tab-btn" onclick="setVista('storico', this)">Archivio Storico</button>
+        
+        <div class="filters">
+            <input type="date" id="filtroData" onchange="render()" title="Filtra per data">
+            <select id="filtroCat" onchange="render()">
+                <option value="TUTTE">Tutte le categorie</option>
+                <option value="ai_bi_ds">AI, BI & Data Science</option>
+                <option value="compliance">Compliance EU/IT & Governance</option>
+                <option value="macro_finance">Macro-Economia & Finance</option>
+                <option value="operations_research">Operations Research & S&OP</option>
+            </select>
+            <select id="filtroStato" onchange="render()">
+                <option value="APPROVATO">Top Approvati + Serendipita</option>
+                <option value="SCARTATO_AI">Scartati dall'AI (Top N)</option>
+                <option value="SCARTATO_SCORE">Esclusi da Score Locale</option>
+                <option value="TUTTI">Tutti (Archivio Completo)</option>
+            </select>
+            <input type="text" id="cerca" placeholder="Cerca testo o tag..." onkeyup="render()">
+        </div>
+    </div>
+
+    <main id="contenitore"></main>
+
+    <script>
+        const DATA = /*DATA_JSON*/[];
+        const OGGI = "<!--OGGI-->";
+        const GITHUB_REPO = "<!--GITHUB_REPO-->";
+        let vistaCorrente = "oggi";
+
+        function setVista(vista, btn) {
+            vistaCorrente = vista;
+            document.querySelectorAll(".tab-btn").forEach(function(b) { b.classList.remove("active"); });
+            btn.classList.add("active");
+            document.getElementById("filtroData").style.display = (vista === "oggi") ? "none" : "inline-block";
+            if (vista === "oggi") document.getElementById("filtroData").value = "";
+            render();
+        }
+
+        function apriChatGemini(index) {
+            const item = window.ARTICOLI_VISIBILI[index];
+            const query = "Analizza e approfondisci nel dettaglio questo articolo/paper: " + item.titolo + " (" + item.url + "). Spiega le implicazioni pratiche, i limiti metodologici e i punti chiave.";
+            const baseUrl = "https://google.com" + "/search?udm=50&q=";
+            window.open(baseUrl + encodeURIComponent(query), "_blank");
+        }
+
+        function inviaFeedbackGitHub(index, voto) {
+            const item = window.ARTICOLI_VISIBILI[index];
+            if (!GITHUB_REPO || GITHUB_REPO.indexOf("TUO_UTENTE") !== -1) {
+                alert("Configura prima il campo github_repo nel file config.json!");
+                return;
+            }
+            const issueTitle = "[FEEDBACK " + voto + "] " + item.titolo.substring(0, 60);
+            const issueBody = "URL: " + item.url + "\nVOTO: " + voto + "\nFONTE: " + item.fonte + "\nTAGS: " + item.tags.join(", ");
+            const ghUrl = "https://github.com" + GITHUB_REPO + "/issues/new?labels=feed-feedback&title=" + encodeURIComponent(issueTitle) + "&body=" + encodeURIComponent(issueBody);
+            window.open(ghUrl, "_blank");
+        }
+
+        function creaCardHTML(item, idx) {
+            const isScartato = item.stato !== "APPROVATO";
+            const cardCatClass = isScartato ? "scartato" : ("cat-" + item.cat_id);
+            const badgeCatClass = isScartato ? "scartato" : ("cat-" + item.cat_id);
+            const badgeSer = item.serendipity ? '<span class="badge serendipity">Serendipita</span> ' : '';
+            const tagsHtml = item.tags.length > 0
+                ? '<div class="tags">' + item.tags.map(function(t) { return '<span class="tag">#' + t + '</span>'; }).join('') + '</div>'
+                : '';
+
+            return [
+                '<div class="card ' + cardCatClass + '">',
+                '<div class="meta">',
+                '<span><span class="badge ' + badgeCatClass + '">' + item.cat_nome + '</span> ' + badgeSer + '</span>',
+                '<span>Rank: <strong>' + item.rank + '</strong> (AI: ' + item.ai_score + '/10) | <strong>' + item.fonte + '</strong> | ' + item.data + '</span>',
+                '</div>',
+                '<a class="titolo-link" href="' + item.url + '" target="_blank">' + item.titolo + '</a>',
+                '<div class="sintesi">' + item.sintesi + '</div>',
+                tagsHtml,
+                '<div class="actions">',
+                '<div class="feedback-group">',
+                '<button class="btn btn-like" data-idx="' + idx + '" data-voto="LIKE" onclick="gestisciVoto(this)">+ Rilevante</button>',
+                '<button class="btn btn-dislike" data-idx="' + idx + '" data-voto="DISLIKE" onclick="gestisciVoto(this)">- Poco utile</button>',
+                '</div>',
+                '<button class="btn btn-gemini" data-idx="' + idx + '" onclick="gestisciAI(this)">Approfondisci in AI Mode</button>',
+                '</div>',
+                '</div>'
+            ].join("\n");
+        }
+
+        function gestisciVoto(btn) {
+            inviaFeedbackGitHub(parseInt(btn.getAttribute("data-idx")), btn.getAttribute("data-voto"));
+        }
+
+        function gestisciAI(btn) {
+            apriChatGemini(parseInt(btn.getAttribute("data-idx")));
+        }
+
+        function render() {
+            const cat = document.getElementById("filtroCat").value;
+            const stato = document.getElementById("filtroStato").value;
+            const dataSel = document.getElementById("filtroData").value;
+            const query = document.getElementById("cerca").value.toLowerCase();
+            const box = document.getElementById("contenitore");
+
+            window.ARTICOLI_VISIBILI = DATA.filter(function(item) {
+                if (vistaCorrente === "oggi" && item.data !== OGGI) return false;
+                if (vistaCorrente === "storico" && dataSel && item.data !== dataSel) return false;
+                if (cat !== "TUTTE" && item.cat_id !== cat) return false;
+                if (stato !== "TUTTI" && item.stato !== stato) return false;
+                if (query) {
+                    const matchTesto = item.titolo.toLowerCase().indexOf(query) !== -1 || item.sintesi.toLowerCase().indexOf(query) !== -1;
+                    const matchTag = item.tags.some(function(t) { return t.toLowerCase().indexOf(query) !== -1; });
+                    if (!matchTesto && !matchTag) return false;
+                }
+                return true;
+            });
+
+            window.ARTICOLI_VISIBILI.sort(function(a, b) { return b.rank - a.rank; });
+            document.getElementById("stats").innerText = "Visualizzati: " + window.ARTICOLI_VISIBILI.length + " | Totale DB: " + DATA.length;
+
+            if (window.ARTICOLI_VISIBILI.length === 0) {
+                box.innerHTML = '<div class="empty">Nessun articolo trovato per i filtri selezionati.</div>';
+                return;
+            }
+
+            box.innerHTML = window.ARTICOLI_VISIBILI.map(creaCardHTML).join("");
+        }
+
+        document.getElementById("filtroData").style.display = "none";
+        render();
+    </script>
+</body>
+</html>
