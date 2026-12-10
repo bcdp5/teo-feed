@@ -107,7 +107,7 @@
             }
             const issueTitle = "[FEEDBACK " + voto + "] " + item.titolo.substring(0, 60);
             const issueBody = "URL: " + item.url + "\nVOTO: " + voto + "\nFONTE: " + item.fonte + "\nTAGS: " + item.tags.join(", ");
-            const ghUrl = "https://github.com" + GITHUB_REPO + "/issues/new?labels=feed-feedback&title=" + encodeURIComponent(issueTitle) + "&body=" + encodeURIComponent(issueBody);
+            const ghUrl = "https://github.com/" + GITHUB_REPO + "/issues/new?labels=feed-feedback&title=" + encodeURIComponent(issueTitle) + "&body=" + encodeURIComponent(issueBody);
             window.open(ghUrl, "_blank");
         }
 
